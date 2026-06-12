@@ -1,0 +1,98 @@
+/* =========================================================================
+   .toast — accessible notification component
+   -------------------------------------------------------------------------
+   - The live region container (.toast-region) stays in the DOM permanently
+     so assistive tech can observe it for changes.
+   - Each .toast is injected with role="alert" + aria-live="polite".
+   - Auto-dismiss is driven by an entrance animation, a hold timeout (in JS),
+     and an exit animation; the node is removed on `animationend`.
+   ========================================================================= */
+
+:root {
+  --toast-bg: #1f2933;
+  --toast-fg: #ffffff;
+  --toast-radius: 8px;
+  --toast-gap: 12px;
+  --toast-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  --toast-in-duration: 240ms;
+  --toast-out-duration: 220ms;
+}
+
+/* Persistent live region: present before any toast is added. */
+.toast-region {
+  position: fixed;
+  inset-block-end: 24px;
+  inset-inline-end: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--toast-gap);
+  width: min(360px, calc(100vw - 48px));
+  /* The region itself is not interactive; individual toasts are. */
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--toast-radius);
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  box-shadow: var(--toast-shadow);
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Entrance animation runs as soon as the node is inserted. */
+  animation: toast-in var(--toast-in-duration) ease-out both;
+}
+
+/* Adding this class (in JS) triggers the exit animation. */
+.toast.toast--leaving {
+  animation: toast-out var(--toast-out-duration) ease-in forwards;
+}
+
+.toast__icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.toast__body {
+  flex: 1 1 auto;
+}
+
+.toast__title {
+  margin: 0 0 2px;
+  font-weight: 600;
+}
+
+.toast__message {
+  margin: 0;
+  opacity: 0.92;
+}
+
+/* Status variants (purely visual; semantics come from role="alert"). */
+.toast--info    { --toast-bg: #1f2933; }
+.toast--success { --toast-bg: #0f5132; }
+.toast--error   { --toast-bg: #842029; }
+
+/* ---- Animations -------------------------------------------------------- */
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0)   scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+/* Respect users who prefer reduced motion: no slide/scale, instant swap. */
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.toast--leaving {
+    animation-duration: 1ms;
+  }
+}

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>.toast 组件 · 无障碍使用文档</title>
+  <link rel="stylesheet" href="toast.css" />
+  <style>
+    /* 文档页自身的排版样式（与 .toast 组件样式相互独立） */
+    body {
+      margin: 0;
+      padding: 0 0 80px;
+      color: #1f2933;
+      background: #f7f8fa;
+      font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+    header {
+      background: #1f2933;
+      color: #fff;
+      padding: 40px 0 32px;
+      margin-bottom: 32px;
+    }
+    header .wrap { display: block; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    header p { margin: 0; opacity: 0.85; }
+    h2 {
+      margin: 40px 0 12px;
+      font-size: 21px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e4e7eb;
+    }
+    h3 { margin: 24px 0 8px; font-size: 17px; }
+    p, li { color: #323f4b; }
+    code {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      background: #eceff1;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+    pre {
+      background: #1f2933;
+      color: #e4e7eb;
+      padding: 16px 18px;
+      border-radius: 8px;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+    pre code { background: none; padding: 0; color: inherit; font-size: 13.5px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e4e7eb; vertical-align: top; }
+    th { background: #eceff1; font-weight: 600; }
+    .demo {
+      background: #fff;
+      border: 1px solid #e4e7eb;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+    .demo button {
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 16px;
+      margin: 4px 6px 4px 0;
+      color: #fff;
+      background: #1f2933;
+    }
+    .demo button.b-success { background: #0f5132; }
+    .demo button.b-error { background: #842029; }
+    .demo button:focus-visible { outline: 3px solid #5b8def; outline-offset: 2px; }
+    .note {
+      background: #fff8e6;
+      border-left: 4px solid #e0a800;
+      padding: 12px 16px;
+      border-radius: 0 6px 6px 0;
+      margin: 16px 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1><code>.toast</code> 消息提示组件 · 无障碍使用文档</h1>
+      <p>说明 <code>role="alert"</code>、<code>aria-live="polite"</code> 以及自动消失动画的实现方式。</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <h2>1. 组件概述</h2>
+    <p>
+      <code>.toast</code> 是一个轻量的消息提示组件，用于在页面角落短暂地展示操作反馈（如“保存成功”、“网络错误”）。
+      它会在出现后停留一段时间，然后自动以动画形式消失。为了让使用屏幕阅读器的用户也能感知这些提示，
+      组件在标记中同时声明了 <code>role="alert"</code> 与 <code>aria-live="polite"</code> 两个无障碍属性。
+    </p>
+
+    <h2>2. 基本用法与标记结构</h2>
+    <p>
+      页面中应预先放置一个<strong>常驻的实时区域容器</strong> <code>.toast-region</code>。它在页面加载时就存在于 DOM 中，
+      辅助技术会持续观察该容器内部的变化。每一条提示作为子节点被动态注入其中：
+    </p>
+    <pre><code>&lt;!-- 常驻容器：页面加载时即存在 --&gt;
+&lt;div class="toast-region"&gt;&lt;/div&gt;
+
+&lt;!-- 由脚本注入的单条提示 --&gt;
+&lt;div class="toast toast--success" role="alert" aria-live="polite"&gt;
+  &lt;div class="toast__body"&gt;
+    &lt;p class="toast__message"&gt;文件已保存&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+    <p>通过引入的脚本调用 <code>showToast()</code> 即可弹出提示：</p>
+    <pre><code>showToast("文件已保存", { variant: "success", duration: 4000 });</code></pre>
+
+    <h2>3. 无障碍属性说明</h2>
+
+    <h3>3.1 <code>role="alert"</code></h3>
+    <p>
+      <code>role="alert"</code> 将提示标记为一条<strong>重要且具有时效性的通知</strong>。当带有该角色的元素被插入到 DOM 中、
+      或其文本内容发生变化时，屏幕阅读器会主动朗读其内容，用户<strong>无需将焦点移动到该元素上</strong>。
+      这正是 toast 场景所需要的：用户可能正在表单的其它位置操作，提示也应当被读出。
+    </p>
+    <p>
+      需要注意的是，<code>role="alert"</code> 隐含了一个默认的实时区域级别 <code>aria-live="assertive"</code>，
+      即“打断当前朗读、立即播报”。
+    </p>
+
+    <h3>3.2 <code>aria-live="polite"</code></h3>
+    <p>
+      本组件在 <code>role="alert"</code> 之上<strong>显式</strong>声明了 <code>aria-live="polite"</code>，
+      用以覆盖上面提到的隐含 <code>assertive</code> 级别。两者配合后的行为是：
+    </p>
+    <table>
+      <thead>
+        <tr><th>取值</th><th>播报时机</th><th>对用户的影响</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>assertive</code>（alert 的默认值）</td>
+          <td>立即打断屏幕阅读器当前正在朗读的内容</td>
+          <td>更紧急，但可能打断用户正在听的关键信息</td>
+        </tr>
+        <tr>
+          <td><code>polite</code>（本组件采用）</td>
+          <td>等待屏幕阅读器读完当前内容、进入空闲后再播报</td>
+          <td>不打断用户，体验更平顺，适合非紧急反馈</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      因此，<code>role="alert"</code> 负责<strong>“这条消息需要被自动朗读”</strong>，
+      而 <code>aria-live="polite"</code> 负责<strong>“朗读应礼貌地排队、不打断用户”</strong>。
+      对于保存提示、网络状态等非致命反馈，<code>polite</code> 通常是更友好的选择。
+    </p>
+
+    <div class="note">
+      <strong>提示：</strong>为保证 <code>aria-live</code> 的可靠播报，承载提示的容器
+      <code>.toast-region</code> 应当在内容注入<strong>之前</strong>就已存在于 DOM 中，
+      而不是与提示一起被同时创建。
+    </div>
+
+    <h2>4. 自动消失动画的实现</h2>
+    <p>一条 toast 的完整生命周期由“进场动画 → 停留 → 退场动画 → 移除节点”四个阶段组成：</p>
+    <ol>
+      <li><strong>进场：</strong>节点被插入容器后，CSS 中的 <code>@keyframes toast-in</code> 立即运行，提示从下方淡入。</li>
+      <li><strong>停留：</strong>脚本通过 <code>setTimeout</code> 等待 <code>duration</code> 毫秒（默认 4000ms）。</li>
+      <li><strong>退场：</strong>停留结束后，脚本为节点添加 <code>.toast--leaving</code> 类，触发 <code>@keyframes toast-out</code> 淡出。</li>
+      <li><strong>移除：</strong>监听退场动画的 <code>animationend</code> 事件，动画结束后将节点从 DOM 中删除。</li>
+    </ol>
+    <p>核心动画定义如下：</p>
+    <pre><code>@keyframes toast-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0)   scale(1); }
+  to   { opacity: 0; transform: translateY(8px) scale(0.98); }
+}</code></pre>
+
+    <h3>4.1 尊重“减少动态效果”偏好</h3>
+    <p>
+      对于在系统中开启了“减少动态效果”的用户，组件通过 <code>prefers-reduced-motion</code> 媒体查询
+      将动画时长压缩到极短，从而避免滑动与缩放带来的不适，同时仍保留出现/消失这一状态变化：
+    </p>
+    <pre><code>@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast.toast--leaving { animation-duration: 1ms; }
+}</code></pre>
+
+    <h2>5. 在线演示</h2>
+    <p>点击下列按钮可弹出对应类型的提示（提示也可点击以提前关闭）：</p>
+    <div class="demo">
+      <button type="button" onclick="showToast('这是一条普通信息提示', { variant: 'info' })">
+        信息 (info)
+      </button>
+      <button type="button" class="b-success" onclick="showToast('文件已成功保存', { variant: 'success', title: '保存成功' })">
+        成功 (success)
+      </button>
+      <button type="button" class="b-error" onclick="showToast('网络连接失败，请重试', { variant: 'error', title: '出错了' })">
+        错误 (error)
+      </button>
+    </div>
+
+  </main>
+
+  <!-- 常驻实时区域：所有 toast 都注入到此容器 -->
+  <div class="toast-region"></div>
+
+  <script src="toast.js"></script>
+</body>
+</html>
