@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toast 消息提示组件 - 无障碍演示</title>
+  <link rel="stylesheet" href="toast.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .demo {
+      max-width: 600px;
+      width: 100%;
+      padding: 2rem;
+    }
+
+    .demo h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .demo p {
+      color: #666;
+      margin-bottom: 1.5rem;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    .demo__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .demo__btn {
+      padding: 0.625rem 1.25rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: #fff;
+      transition: filter 0.15s;
+    }
+
+    .demo__btn:hover { filter: brightness(1.1); }
+    .demo__btn:focus-visible {
+      outline: 2px solid #6c63ff;
+      outline-offset: 2px;
+    }
+
+    .demo__btn--success { background: #2ecc71; }
+    .demo__btn--error   { background: #e74c3c; }
+    .demo__btn--warning { background: #f39c12; }
+    .demo__btn--info    { background: #3498db; }
+
+    .a11y-note {
+      margin-top: 2rem;
+      padding: 1rem 1.25rem;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 0.8125rem;
+      line-height: 1.7;
+      color: #555;
+    }
+
+    .a11y-note h2 {
+      font-size: 0.875rem;
+      margin-bottom: 0.5rem;
+      color: #1a1a2e;
+    }
+
+    .a11y-note code {
+      background: #f0f0f0;
+      padding: 0.1em 0.35em;
+      border-radius: 3px;
+      font-size: 0.8125rem;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="demo">
+    <h1>Toast 消息提示组件</h1>
+    <p>点击下方按钮触发不同类型的 Toast 通知。Toast 会自动消失，也可手动关闭。鼠标悬停时暂停自动消失计时。</p>
+
+    <div class="demo__actions">
+      <button class="demo__btn demo__btn--success" onclick="showToast({
+        type: 'success',
+        title: '操作成功',
+        message: '文件已成功保存到云端。',
+        duration: 5000
+      })">成功提示</button>
+
+      <button class="demo__btn demo__btn--error" onclick="showToast({
+        type: 'error',
+        title: '操作失败',
+        message: '网络连接异常，请稍后重试。',
+        duration: 6000
+      })">错误提示</button>
+
+      <button class="demo__btn demo__btn--warning" onclick="showToast({
+        type: 'warning',
+        title: '注意',
+        message: '您的存储空间即将用尽（剩余 5%）。',
+        duration: 7000
+      })">警告提示</button>
+
+      <button class="demo__btn demo__btn--info" onclick="showToast({
+        type: 'info',
+        title: '提示',
+        message: '系统将于今晚 22:00 进行维护。',
+        duration: 5000
+      })">信息提示</button>
+    </div>
+
+    <div class="a11y-note">
+      <h2>无障碍属性说明</h2>
+      <p>
+        每个 Toast 元素设置了 <code>role="alert"</code> 和 <code>aria-live="polite"</code>，
+        确保辅助技术（如屏幕阅读器）能够向用户播报 Toast 内容。
+        <code>aria-atomic="true"</code> 保证每次 Toast 出现时整条消息被完整朗读。
+        关闭按钮带有 <code>aria-label="Close notification"</code>。
+      </p>
+    </div>
+  </main>
+
+  <script src="toast.js"></script>
+</body>
+</html>
